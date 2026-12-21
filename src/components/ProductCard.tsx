@@ -8,7 +8,8 @@ type Props = {
 };
 
 export default function ProductCard({ product }: Props) {
-  const { addToCart } = useCart();
+  const { addToCart, decrementQuantity, getProductCount } = useCart();
+  const count = getProductCount(product.id);
 
   return (
     <View style={styles.card}>
@@ -19,14 +20,38 @@ export default function ProductCard({ product }: Props) {
       <Text style={styles.quantity}>{product.quantity}</Text>
       <View style={styles.footer}>
         <Text style={styles.price}>₹{product.price}</Text>
-        <Pressable
-          style={({ pressed }) => [styles.add, pressed && styles.pressed]}
-          onPress={() => addToCart(product)}
-          accessibilityRole="button"
-          accessibilityLabel={`Add ${product.name}`}
-        >
-          <Text style={styles.addText}>ADD</Text>
-        </Pressable>
+        {count === 0 ? (
+          <Pressable
+            style={({ pressed }) => [styles.add, pressed && styles.pressed]}
+            onPress={() => addToCart(product)}
+            accessibilityRole="button"
+            accessibilityLabel={`Add ${product.name}`}
+          >
+            <Text style={styles.addText}>ADD</Text>
+          </Pressable>
+        ) : (
+          <View style={styles.stepper}>
+            <Pressable
+              style={styles.stepButton}
+              onPress={() => decrementQuantity(product.id)}
+              accessibilityRole="button"
+              accessibilityLabel={`Remove one ${product.name}`}
+            >
+              <Text style={styles.stepText}>-</Text>
+            </Pressable>
+            <Text style={styles.stepCount} accessibilityLabel={`${count} in cart`}>
+              {count}
+            </Text>
+            <Pressable
+              style={styles.stepButton}
+              onPress={() => addToCart(product)}
+              accessibilityRole="button"
+              accessibilityLabel={`Add one more ${product.name}`}
+            >
+              <Text style={styles.stepText}>+</Text>
+            </Pressable>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -49,5 +74,9 @@ const styles = StyleSheet.create({
   price: { fontSize: 15, fontWeight: '700', color: '#14532d' },
   add: { borderWidth: 1.5, borderColor: '#14532d', borderRadius: 8, paddingVertical: 5, paddingHorizontal: 14 },
   pressed: { opacity: 0.6 },
+  stepper: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#14532d', borderRadius: 8 },
+  stepButton: { paddingVertical: 5, paddingHorizontal: 10 },
+  stepText: { color: '#ffffff', fontWeight: '800', fontSize: 16 },
+  stepCount: { color: '#ffffff', fontWeight: '700', minWidth: 16, textAlign: 'center' },
   addText: { color: '#14532d', fontWeight: '800', fontSize: 13 },
 });

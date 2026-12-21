@@ -134,3 +134,10 @@ Test scenarios: open every category, open `/category/999` (not found), open Fest
 - `addToCart` uses a functional `setCartItems` update: if a row with the same product id exists it is copied with `count + 1`, otherwise a new row is appended. Nothing is mutated. Identity is the product id, not the name.
 - `getProductCount(id)` reads the count for one product.
 - ADD on `ProductCard` now calls `addToCart`. A temporary "Cart test count" on Home shows the total units.
+
+## Milestone 12: quantity selector
+
+- `ProductCard` shows ADD when the product's count is zero, and minus, count, plus otherwise. The count comes straight from `getProductCount`; the card keeps no count of its own.
+- `decrementQuantity(id)` lowers the count by one and filters out any row that reaches zero, so no zero count rows linger. An unknown id changes nothing.
+- All updates are functional (`setCartItems(current => ...)`), so five quick taps on plus give six, not two or three.
+- The buttons carry accessibility labels with the product name.

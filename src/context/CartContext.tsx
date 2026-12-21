@@ -6,6 +6,7 @@ import type { Product } from '@/types/product';
 type CartContextValue = {
   cartItems: CartItem[];
   addToCart: (product: Product) => void;
+  decrementQuantity: (productId: string) => void;
   getProductCount: (productId: string) => number;
 };
 
@@ -26,14 +27,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const decrementQuantity = useCallback((productId: string) => {
+    setCartItems((current) =>
+      current
+        .map((item) => (item.product.id === productId ? { ...item, count: item.count - 1 } : item))
+        .filter((item) => item.count > 0),
+    );
+  }, []);
+
   const getProductCount = useCallback(
     (productId: string) => cartItems.find((item) => item.product.id === productId)?.count ?? 0,
     [cartItems],
   );
 
   const value = useMemo(
-    () => ({ cartItems, addToCart, getProductCount }),
-    [cartItems, addToCart, getProductCount],
+    () => ({ cartItems, addToCart, decrementQuantity, getProductCount }),
+    [cartItems, addToCart, decrementQuantity, getProductCount],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
