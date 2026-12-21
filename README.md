@@ -60,3 +60,16 @@ type Product = { id: string; categoryId: string; name: string; price: number; qu
 | tap ADD | alert with that product's name |
 
 Screenshots go in `docs/screenshots` when taken on a device.
+
+## Milestone 6: database schema
+
+`database/schema.sql` creates the backend tables in a Supabase (PostgreSQL) project.
+
+- `category`: generated numeric id, unique name, image url, created_at.
+- `products`: generated numeric id, name, image, quantity, `price numeric` with a check for non negative values, `category_id` foreign key to `category.id` with `on delete restrict`, plus optional `is_available` and `stock` columns with defaults.
+- Relationship: one category has many products. A category that still has products cannot be deleted, and a product cannot point to a category that does not exist.
+- Row level security is enabled on both tables and no write policies exist.
+
+`database/schema_tests.sql` holds three statements that are expected to fail (null name, negative price, unknown category).
+
+The app still reads from local arrays at this milestone.
