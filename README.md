@@ -159,3 +159,34 @@ Manual check: two 50 rupee notebooks and one 30 rupee pen show 3 items and 130.0
 - The footer shows total units and total amount, both derived in the provider from the same rows.
 - An empty cart shows a friendly message and a Start Shopping button, with no total or footer.
 - Catalogue cards, the floating bar and the cart screen all read the same context, so they agree after Back.
+
+## Milestone 15: hardened shopping flow
+
+State shape: one provider above all routes holds `cartItems: { product, count }[]`. Everything else is derived on read.
+
+| action | contract |
+| --- | --- |
+| `addToCart(product)` | adds a row or bumps `count`; ignores a product whose price is not a finite number at or above zero |
+| `decrementQuantity(id)` | lowers `count`, drops the row at zero, unknown id is a no op |
+| `removeFromCart(id)` | drops the row whatever the count |
+| `clearCart()` | empties the basket |
+| `totalItems`, `totalAmount` | `reduce` over the rows, never stored |
+
+`count` is how many the shopper picked. `quantity` on a product is its pack size. The cart is plain React state, so a cold restart empties it. Persisting it is a later topic and no catalogue rows are ever changed by cart actions.
+
+The cart rules live in `src/context/cartLogic.ts` as pure functions and the provider calls them. That made them testable without a device: `npm run check:cart` runs `scripts/check-cart.ts`, which asserts the acceptance cases (same product twice, same name with a different id, 3 items for 130, 2 items for 80, five fast adds giving 6, unknown id decrement, removal at zero, no mutation of frozen input, the 235 example).
+
+Bug found while writing the checks: nothing stopped a product with a missing or negative price from entering the cart and making the total `NaN`. `addItem` now rejects those.
+
+Regression matrix:
+
+| flow | result |
+| --- | --- |
+| add from two categories, compare card, bar, cart rows | check on device: all four should show the same count and total |
+| empty the cart, add again | check on device: bar hides then returns |
+| valid empty category versus failed request | check on device: separate messages |
+| odd and even product counts | check on device: cards keep equal width |
+| `npx tsc --noEmit` | clean |
+| `npm run check:cart` | passes |
+
+Accessibility: every stepper and remove control has a label with the product name, lists use product ids as keys and the bar reserves space above the last item.
