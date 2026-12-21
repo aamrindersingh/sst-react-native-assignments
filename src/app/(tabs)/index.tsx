@@ -61,7 +61,7 @@ export default function HomeScreen() {
           <View style={styles.location}>
             <Text style={styles.locationLabel}>Deliver to</Text>
             <Text style={styles.locationText}>Block C, Main Campus</Text>
-            <Pressable onPress={() => router.push('/signup')} accessibilityRole="button" accessibilityLabel="Account">
+            <Pressable onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Account">
               <Text style={styles.account}>Account</Text>
             </Pressable>
           </View>

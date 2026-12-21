@@ -215,3 +215,12 @@ Accessibility: every stepper and remove control has a label with the product nam
 - Only a response that contains a real `session` counts as signed in. If signup returns a user but no session (email confirmation switched on) the form says so and stays put. Use a development project with email confirmation off for the classroom flow.
 - A real session sends the user to `/profile` with `router.replace`. The profile is a placeholder until the next milestone.
 - Nothing logs tokens or passwords.
+
+## Milestone 18: protected profile
+
+- The Account link on Home now opens `/profile`.
+- The screen shows a loading state first, with no private details. Then it calls `getSession`. No session means `router.replace('/signup')`. With a session it calls `getUser` so the details come from the server, not from stale local data.
+- It shows the full name from `user_metadata.full_name` (with a fallback), the email, initials and the creation date (with a fallback). Metadata is for display only; it is not used for any permission decision, because a user can edit their own metadata.
+- Four failure states: missing configuration, network error (Retry), expired or invalid session (Sign in), and signed out (redirect). Old user data is never shown after a failure, since state is reset to loading on each attempt.
+- The effect has a cleanup flag, so nothing updates after the screen unmounts.
+- Client side redirects are a UX guard. Real protection for data comes from database policies.
