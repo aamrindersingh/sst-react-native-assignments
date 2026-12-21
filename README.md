@@ -9,7 +9,7 @@ npm install
 npx expo start
 ```
 
-## What is here (milestone 5)
+## What is here
 
 A campus essentials browsing app. Home has a controlled search box and a category grid. Tapping a category opens a dynamic route with a two column `FlatList` of products.
 
@@ -97,3 +97,32 @@ Query results are listed in `docs/query-results.md`.
 - Home fetches `category` once per mount with `useEffect`, selects only `id, name, image`, turns the numeric id into a string, and ignores a late response after unmount. It shows a spinner, an error message or an empty message.
 
 Known limit at this milestone: the category screen still reads the local arrays in `src/data`, whose ids match the seeded database ids (1 to 6). The full switch to live products is milestone 10.
+
+## Milestone 10: live product catalogue
+
+The local catalogue files are gone. Every category and product now comes from Supabase.
+
+Architecture:
+
+```text
+Home            category list (select id, name, image)
+category/[id]   Promise.all of
+                  category by id (maybeSingle)
+                  products where category_id = id
+```
+
+- The category screen refetches when the route id changes, clears stale data first, and ignores responses that arrive after the screen unmounts or the id changes.
+- It tells loading, request failure, category not found (including a non numeric id) and a valid empty category apart.
+- Ids become strings and `price` becomes a number as soon as rows arrive. `Product` lives in `src/types/product.ts` and uses `category_id`.
+- Odd counts get an invisible layout only spacer so the last card keeps its width. The spacer is never counted in the header and never comes from the database.
+- ADD is still a product specific alert.
+
+Setup:
+
+1. Create a Supabase project and run `database/schema.sql`, `database/seed.sql` and `database/permissions.sql` in the SQL editor.
+2. Copy `.env.example` to `.env` and fill in the project url and the publishable key.
+3. `npm install` then `npx expo start`.
+
+Security: only the publishable key is used in the app. The tables are read only for `anon`, see `docs/security.md`.
+
+Test scenarios: open every category, open `/category/999` (not found), open Festival Merch (empty), change a product name in the table editor and reopen its category, switch categories quickly and press Back, run the app with an empty `.env` (readable error). External image hosts can fail on a bad network; the card keeps its grey placeholder in that case.
