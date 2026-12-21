@@ -1,15 +1,47 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
-import { categories, type Category } from '@/data/categories';
+import type { Category } from '@/types/category';
+import { supabase } from '../../../utils/supabase';
 
 export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const trimmed = searchQuery.trim();
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadCategories() {
+      if (!supabase) {
+        setError('Supabase is not configured. Copy .env.example to .env and fill in your project values.');
+        setLoading(false);
+        return;
+      }
+      const { data, error: requestError } = await supabase
+        .from('category')
+        .select('id, name, image')
+        .order('id');
+      if (!active) return;
+      if (requestError) {
+        setError(requestError.message);
+      } else {
+        setCategories((data ?? []).map((row) => ({ ...row, id: String(row.id) })));
+      }
+      setLoading(false);
+    }
+
+    loadCategories();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const openCategory = (category: Category) => {
     router.push({ pathname: '/category/[id]', params: { id: category.id } });
@@ -56,6 +88,11 @@ export default function HomeScreen() {
           Everything a student needs between the first lecture and the last
           bus home. Pick a shelf to start browsing.
         </Text>
+        {loading && <ActivityIndicator style={styles.status} color="#14532d" />}
+        {error && <Text style={styles.errorText}>{error}</Text>}
+        {!loading && !error && categories.length === 0 && (
+          <Text style={styles.statusText}>No categories yet. Check back soon.</Text>
+        )}
         <View style={styles.grid}>
           {categories.map((category) => (
             <CategoryCard key={category.id} category={category} onPress={openCategory} />
@@ -101,6 +138,9 @@ const styles = StyleSheet.create({
   content: { padding: 16 },
   sectionTitle: { fontSize: 20, fontWeight: '700', color: '#14532d' },
   intro: { fontSize: 14, lineHeight: 20, color: '#374151', marginTop: 6 },
+  status: { marginTop: 24 },
+  statusText: { marginTop: 24, textAlign: 'center', color: '#374151' },
+  errorText: { marginTop: 24, textAlign: 'center', color: '#b91c1c', lineHeight: 20 },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',

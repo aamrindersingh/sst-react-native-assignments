@@ -89,3 +89,11 @@ Query results are listed in `docs/query-results.md`.
 - `database/verify_permissions.sql`: queries that list the grants, policies and RLS flags.
 - `postman/campusstore-api.postman_collection.json`: four read requests and one write request that must be denied. Fill the two collection variables locally; they are empty in the repo.
 - `docs/security.md`: why the publishable key is safe in the client and the secret key is not, and the difference between exposure, privileges and policies.
+
+## Milestone 9: live categories on Home
+
+- `utils/supabase.ts` builds the client from `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (publishable key only). If either is missing the client is `null` and Home shows a readable message instead of crashing. Copy `.env.example` to `.env` to set them; `.env` is ignored by git.
+- `Category` moved to `src/types/category.ts`.
+- Home fetches `category` once per mount with `useEffect`, selects only `id, name, image`, turns the numeric id into a string, and ignores a late response after unmount. It shows a spinner, an error message or an empty message.
+
+Known limit at this milestone: the category screen still reads the local arrays in `src/data`, whose ids match the seeded database ids (1 to 6). The full switch to live products is milestone 10.
