@@ -73,3 +73,12 @@ Screenshots go in `docs/screenshots` when taken on a device.
 `database/schema_tests.sql` holds three statements that are expected to fail (null name, negative price, unknown category).
 
 The app still reads from local arrays at this milestone.
+
+## Milestone 7: seed data and queries
+
+- `database/seed.sql` inserts six categories and sixteen products. Product rows find their category by name (a join on `category.name`), so nothing assumes sequential ids. Both inserts use `on conflict ... do nothing`, so running the file twice does not duplicate rows.
+- Bottles, Snacks, Study Gear and Room Essentials have three products each (an odd count, useful for the grid test), Stationery has four, and Festival Merch is left empty on purpose.
+- `database/queries.sql` answers the listing questions: all rows, one category, case insensitive search, price under 100 sorted by price, a join with category names, a count per category (the left join keeps the empty category with a zero) and a targeted image update with a `where` on one name.
+- Image urls come from picsum.photos and are temporary placeholders.
+
+Query results are listed in `docs/query-results.md`.
