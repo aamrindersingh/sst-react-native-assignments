@@ -190,3 +190,19 @@ Regression matrix:
 | `npm run check:cart` | passes |
 
 Accessibility: every stepper and remove control has a label with the product name, lists use product ids as keys and the bar reserves space above the last item.
+
+## Milestone 16: signup and sign in form
+
+`src/app/signup.tsx` has a Sign up / Sign in switch.
+
+| mode | fields |
+| --- | --- |
+| sign up | full name, email, password, confirm password |
+| sign in | email, password |
+
+- Controlled inputs, masked password fields, email keyboard, no auto capitalization on email, a scrollable keyboard aware layout.
+- Rules live in `src/auth/validate.ts` as one pure function. Sign up needs a name, a valid email, a password of at least 8 characters and a matching confirmation. Sign in needs an email and a password. Name and email are trimmed; passwords are never trimmed or changed.
+- Switching modes clears both password fields, the errors and any message.
+- A valid submit shows a plain local message. It does not claim anyone is signed in.
+- Home has an Account link that opens the form. Back returns.
+- `npm run check:validate` runs the boundary cases (empty and malformed email, 7 versus 8 character passwords, mismatch, sign in without confirmation, passwords with spaces).

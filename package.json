@@ -8,7 +8,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "check:cart": "node scripts/check-cart.ts"
+    "check:cart": "node scripts/check-cart.ts",
+    "check:validate": "node scripts/check-validate.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

@@ -61,6 +61,9 @@ export default function HomeScreen() {
           <View style={styles.location}>
             <Text style={styles.locationLabel}>Deliver to</Text>
             <Text style={styles.locationText}>Block C, Main Campus</Text>
+            <Pressable onPress={() => router.push('/signup')} accessibilityRole="button" accessibilityLabel="Account">
+              <Text style={styles.account}>Account</Text>
+            </Pressable>
           </View>
         </View>
         <View style={styles.searchRow}>
@@ -125,6 +128,7 @@ const styles = StyleSheet.create({
   tagline: { fontSize: 14, color: '#bbf7d0', marginTop: 2 },
   location: { alignItems: 'flex-end' },
   locationLabel: { fontSize: 11, color: '#bbf7d0' },
+  account: { color: '#ffffff', fontWeight: '700', marginTop: 6, textDecorationLine: 'underline' },
   locationText: { fontSize: 13, fontWeight: '600', color: '#ffffff' },
   searchRow: { flexDirection: 'row', alignItems: 'center' },
   search: {
