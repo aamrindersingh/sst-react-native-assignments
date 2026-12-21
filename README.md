@@ -1,15 +1,59 @@
 # CampusStore Mobile
 
-React Native (Expo) app for the SST React Native course. One repository, built milestone by milestone. Each milestone has a tag, `assignment-1` to `assignment-20`.
+A React Native (Expo) app for browsing campus essentials, built for the SST React Native course. One repository, one app, grown milestone by milestone. Each milestone has a git tag, `assignment-1` to `assignment-20`.
 
-## Run it
+## Setup
 
-```bash
-npm install
-npx expo start
+1. Create a Supabase project (a development one).
+2. In its SQL editor run, in this order: `database/schema.sql`, `database/seed.sql`, `database/permissions.sql`.
+3. For the classroom auth flow, switch email confirmation off in the project's auth settings so signup returns a session.
+4. Copy `.env.example` to `.env` and fill in the project url and the **publishable** key. Never use the secret key.
+5. `npm install` then `npx expo start`, and open it in Expo Go or an emulator.
+
+Checks that need no device: `npm run typecheck`, `npm run check:cart`, `npm run check:validate`.
+
+## Schema
+
+`category` (one) to `products` (many) through `products.category_id`, with `on delete restrict`. Row level security is on; the `anon` and `authenticated` roles have `select` only (see `database/permissions.sql` and `docs/security.md`).
+
+## Navigation and state
+
+```text
+CartProvider (root, in memory)  AuthWatcher (token refresh, clears cart on SIGNED_OUT)
+  Stack
+    (tabs)          Home (live categories, search preview, floating cart bar)  |  Explore
+    category/[id]   live products, stepper, floating cart bar
+    cart            rows, remove, clear, totals
+    signup          sign up / sign in
+    profile         session guard, details, log out
 ```
 
-## What is here
+## Auth flow
+
+Signup or sign in goes to Supabase Auth. Only a response with a real session counts. The session is stored by AsyncStorage on native and refreshed while the app is active. The profile asks for the session, then confirms the user with `getUser`, and sends a signed out visitor to the form. Log out removes the local session, clears the basket and returns to the form. Guests can browse and use the cart.
+
+## Test matrix
+
+| check | how | result |
+| --- | --- | --- |
+| TypeScript | `npx tsc --noEmit` | passes |
+| cart rules | `npm run check:cart` | passes |
+| form validation | `npm run check:validate` | passes |
+| app bundles | `npx expo export --platform android` | builds |
+| live catalogue, auth, logout, restart, two user isolation, offline, no session signup | needs a Supabase project and a device | not run yet, no credentials were available when this was written |
+
+Nothing in this table is an invented screenshot. Rows marked not run have to be run and recorded by the person who owns the Supabase project.
+
+## Known limitations
+
+- No checkout, orders or payments. The cart is in memory and resets on a cold restart.
+- Product images come from picsum.photos placeholders and can fail on a bad network.
+- AsyncStorage keeps the session on the device; it is fine for the course, not a hardened token store.
+- A client side redirect is only a UX guard. Access to data is enforced by database policies.
+
+## Milestone log
+
+### Milestones 1 to 5: local catalogue
 
 A campus essentials browsing app. Home has a controlled search box and a category grid. Tapping a category opens a dynamic route with a two column `FlatList` of products.
 
