@@ -150,3 +150,12 @@ Test scenarios: open every category, open `/category/999` (not found), open Fest
 - View Cart opens `/cart`, a placeholder until the next milestone. Back keeps the basket because the provider sits above all routes.
 
 Manual check: two 50 rupee notebooks and one 30 rupee pen show 3 items and 130.00. Removing one notebook shows 2 items and 80.00. Removing everything hides the bar.
+
+## Milestone 14: cart screen
+
+- `/cart` is a `FlatList` of cart rows keyed by product id. Each row (`CartRow`) shows the image, name, pack size, unit price, count and line total, with plus, minus and Remove.
+- The provider now also has `removeFromCart(id)` and `clearCart()`. Rows get their callbacks from the screen, but the logic lives in the provider only.
+- Clear cart asks for confirmation. Cancel changes nothing.
+- The footer shows total units and total amount, both derived in the provider from the same rows.
+- An empty cart shows a friendly message and a Start Shopping button, with no total or footer.
+- Catalogue cards, the floating bar and the cart screen all read the same context, so they agree after Back.

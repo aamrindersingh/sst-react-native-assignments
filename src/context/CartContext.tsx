@@ -9,6 +9,8 @@ type CartContextValue = {
   totalAmount: number;
   addToCart: (product: Product) => void;
   decrementQuantity: (productId: string) => void;
+  removeFromCart: (productId: string) => void;
+  clearCart: () => void;
   getProductCount: (productId: string) => number;
 };
 
@@ -37,6 +39,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const removeFromCart = useCallback((productId: string) => {
+    setCartItems((current) => current.filter((item) => item.product.id !== productId));
+  }, []);
+
+  const clearCart = useCallback(() => setCartItems([]), []);
+
   const getProductCount = useCallback(
     (productId: string) => cartItems.find((item) => item.product.id === productId)?.count ?? 0,
     [cartItems],
@@ -46,8 +54,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const totalAmount = cartItems.reduce((sum, item) => sum + item.product.price * item.count, 0);
 
   const value = useMemo(
-    () => ({ cartItems, totalItems, totalAmount, addToCart, decrementQuantity, getProductCount }),
-    [cartItems, totalItems, totalAmount, addToCart, decrementQuantity, getProductCount],
+    () => ({
+      cartItems,
+      totalItems,
+      totalAmount,
+      addToCart,
+      decrementQuantity,
+      removeFromCart,
+      clearCart,
+      getProductCount,
+    }),
+    [cartItems, totalItems, totalAmount, addToCart, decrementQuantity, removeFromCart, clearCart, getProductCount],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
