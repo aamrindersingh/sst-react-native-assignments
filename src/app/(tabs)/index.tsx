@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
+import FloatingCartBar, { CART_BAR_SPACE } from '@/components/FloatingCartBar';
 import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
 import { supabase } from '../../../utils/supabase';
@@ -13,8 +14,7 @@ export default function HomeScreen() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { cartItems } = useCart();
-  const cartCount = cartItems.reduce((sum, item) => sum + item.count, 0);
+  const { totalItems } = useCart();
   const router = useRouter();
   const trimmed = searchQuery.trim();
 
@@ -61,7 +61,6 @@ export default function HomeScreen() {
           <View style={styles.location}>
             <Text style={styles.locationLabel}>Deliver to</Text>
             <Text style={styles.locationText}>Block C, Main Campus</Text>
-            <Text style={styles.testCount}>Cart test count: {cartCount}</Text>
           </View>
         </View>
         <View style={styles.searchRow}>
@@ -86,7 +85,7 @@ export default function HomeScreen() {
         {trimmed.length > 0 && <Text style={styles.preview}>Searching for: {trimmed}</Text>}
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: totalItems > 0 ? CART_BAR_SPACE : 16 }]}>
         <Text style={styles.sectionTitle}>Shop by Category</Text>
         <Text style={styles.intro}>
           Everything a student needs between the first lecture and the last
@@ -103,6 +102,7 @@ export default function HomeScreen() {
           ))}
         </View>
       </ScrollView>
+      <FloatingCartBar />
     </SafeAreaView>
   );
 }
@@ -125,7 +125,6 @@ const styles = StyleSheet.create({
   tagline: { fontSize: 14, color: '#bbf7d0', marginTop: 2 },
   location: { alignItems: 'flex-end' },
   locationLabel: { fontSize: 11, color: '#bbf7d0' },
-  testCount: { fontSize: 11, color: '#fde68a', marginTop: 4 },
   locationText: { fontSize: 13, fontWeight: '600', color: '#ffffff' },
   searchRow: { flexDirection: 'row', alignItems: 'center' },
   search: {

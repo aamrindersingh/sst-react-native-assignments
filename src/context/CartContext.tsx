@@ -5,6 +5,8 @@ import type { Product } from '@/types/product';
 
 type CartContextValue = {
   cartItems: CartItem[];
+  totalItems: number;
+  totalAmount: number;
   addToCart: (product: Product) => void;
   decrementQuantity: (productId: string) => void;
   getProductCount: (productId: string) => number;
@@ -40,9 +42,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [cartItems],
   );
 
+  const totalItems = cartItems.reduce((sum, item) => sum + item.count, 0);
+  const totalAmount = cartItems.reduce((sum, item) => sum + item.product.price * item.count, 0);
+
   const value = useMemo(
-    () => ({ cartItems, addToCart, decrementQuantity, getProductCount }),
-    [cartItems, addToCart, decrementQuantity, getProductCount],
+    () => ({ cartItems, totalItems, totalAmount, addToCart, decrementQuantity, getProductCount }),
+    [cartItems, totalItems, totalAmount, addToCart, decrementQuantity, getProductCount],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

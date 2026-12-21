@@ -141,3 +141,12 @@ Test scenarios: open every category, open `/category/999` (not found), open Fest
 - `decrementQuantity(id)` lowers the count by one and filters out any row that reaches zero, so no zero count rows linger. An unknown id changes nothing.
 - All updates are functional (`setCartItems(current => ...)`), so five quick taps on plus give six, not two or three.
 - The buttons carry accessibility labels with the product name.
+
+## Milestone 13: floating cart summary
+
+- `totalItems` and `totalAmount` are computed with `reduce` on every render of the provider and are never stored in their own state, so they cannot drift away from the rows. Two units of one product count as two items but one cart row.
+- `FloatingCartBar` shows the item count, the amount with two decimals and a View Cart button. It renders nothing when the cart is empty.
+- The bar is mounted on Home and on the category screen. Both lists add bottom padding (`CART_BAR_SPACE`) while the bar is visible, so the last product stays reachable.
+- View Cart opens `/cart`, a placeholder until the next milestone. Back keeps the basket because the provider sits above all routes.
+
+Manual check: two 50 rupee notebooks and one 30 rupee pen show 3 items and 130.00. Removing one notebook shows 2 items and 80.00. Removing everything hides the bar.

@@ -2,7 +2,9 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import FloatingCartBar, { CART_BAR_SPACE } from '@/components/FloatingCartBar';
 import ProductCard from '@/components/ProductCard';
+import { useCart } from '@/context/CartContext';
 import type { Category } from '@/types/category';
 import type { Product } from '@/types/product';
 import { supabase } from '../../../utils/supabase';
@@ -13,6 +15,7 @@ type Row = Product | { id: string; spacer: true };
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { totalItems } = useCart();
   const [status, setStatus] = useState<Status>('loading');
   const [message, setMessage] = useState('');
   const [category, setCategory] = useState<Category | null>(null);
@@ -114,7 +117,7 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category.name }} />
       <FlatList
         style={styles.screen}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: totalItems > 0 ? CART_BAR_SPACE : 16 }]}
         data={rows}
         keyExtractor={(item) => item.id}
         numColumns={2}
@@ -140,6 +143,7 @@ export default function CategoryScreen() {
           </Text>
         }
       />
+      <FloatingCartBar />
     </>
   );
 }
