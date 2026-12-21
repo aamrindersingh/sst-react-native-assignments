@@ -1,0 +1,56 @@
+{
+  "info": {
+    "name": "CampusStore data api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "supabase_url", "value": "" },
+    { "key": "publishable_key", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "get all categories",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{publishable_key}}" }],
+        "url": "{{supabase_url}}/rest/v1/category?select=*"
+      }
+    },
+    {
+      "name": "get all products",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{publishable_key}}" }],
+        "url": "{{supabase_url}}/rest/v1/products?select=*"
+      }
+    },
+    {
+      "name": "get products of one category",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{publishable_key}}" }],
+        "url": "{{supabase_url}}/rest/v1/products?category_id=eq.1&select=*"
+      }
+    },
+    {
+      "name": "get products under 100 sorted by price",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{publishable_key}}" }],
+        "url": "{{supabase_url}}/rest/v1/products?price=lt.100&order=price.asc&select=*"
+      }
+    },
+    {
+      "name": "patch price with guest key (must be denied)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "apikey", "value": "{{publishable_key}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{supabase_url}}/rest/v1/products?id=eq.1",
+        "body": { "mode": "raw", "raw": "{ \"price\": 1 }" }
+      }
+    }
+  ]
+}

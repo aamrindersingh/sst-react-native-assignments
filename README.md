@@ -82,3 +82,10 @@ The app still reads from local arrays at this milestone.
 - Image urls come from picsum.photos and are temporary placeholders.
 
 Query results are listed in `docs/query-results.md`.
+
+## Milestone 8: secured data api
+
+- `database/permissions.sql`: revokes all privileges from `anon` and `authenticated`, grants `select` only, and adds select policies (all categories, only available products). RLS stays enabled.
+- `database/verify_permissions.sql`: queries that list the grants, policies and RLS flags.
+- `postman/campusstore-api.postman_collection.json`: four read requests and one write request that must be denied. Fill the two collection variables locally; they are empty in the repo.
+- `docs/security.md`: why the publishable key is safe in the client and the secret key is not, and the difference between exposure, privileges and policies.
