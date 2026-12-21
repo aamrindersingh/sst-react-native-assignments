@@ -1,10 +1,12 @@
 import { Stack } from 'expo-router';
 
+import AuthWatcher from '@/components/AuthWatcher';
 import { CartProvider } from '@/context/CartContext';
 
 export default function RootLayout() {
   return (
     <CartProvider>
+      <AuthWatcher />
       <Stack
         screenOptions={{
           headerTintColor: '#14532d',

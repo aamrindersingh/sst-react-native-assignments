@@ -1,7 +1,8 @@
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { initialsOf } from '@/auth/initials';
 import { supabase } from '../../utils/supabase';
 
 type Account = {
@@ -17,17 +18,18 @@ type State =
   | { kind: 'network' }
   | { kind: 'ready'; account: Account };
 
-export function initialsOf(name: string, email: string) {
-  const source = name.trim() || email.trim();
-  const parts = source.split(/[\s@.]+/).filter(Boolean);
-  const letters = parts.slice(0, 2).map((part) => part[0].toUpperCase());
-  return letters.join('') || '?';
-}
-
 export default function ProfileScreen() {
   const router = useRouter();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [signingOut, setSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
+
+  useFocusEffect(
+    useCallback(() => {
+      setAttempt((value) => value + 1);
+    }, []),
+  );
 
   useEffect(() => {
     let active = true;
@@ -75,6 +77,19 @@ export default function ProfileScreen() {
   }, [attempt, router]);
 
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
+
+  const logout = async () => {
+    if (!supabase || signingOut) return;
+    setSigningOut(true);
+    setLogoutError('');
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    setSigningOut(false);
+    if (error) {
+      setLogoutError(error.message);
+      return;
+    }
+    router.replace('/signup');
+  };
 
   if (state.kind === 'loading') {
     return (
@@ -132,6 +147,16 @@ export default function ProfileScreen() {
       <Pressable style={styles.button} onPress={() => router.replace('/')} accessibilityRole="button">
         <Text style={styles.buttonText}>Back to shop</Text>
       </Pressable>
+      <Pressable
+        style={[styles.logout, signingOut && styles.disabled]}
+        onPress={logout}
+        disabled={signingOut}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: signingOut }}
+      >
+        <Text style={styles.logoutText}>{signingOut ? 'Signing out...' : 'Log out'}</Text>
+      </Pressable>
+      {logoutError.length > 0 && <Text style={styles.logoutError}>{logoutError}</Text>}
     </View>
   );
 }
@@ -172,5 +197,9 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: '800', color: '#14532d' },
   body: { fontSize: 15, color: '#374151', marginTop: 8, textAlign: 'center', lineHeight: 22 },
   button: { marginTop: 22, backgroundColor: '#14532d', borderRadius: 10, paddingVertical: 11, paddingHorizontal: 22 },
+  logout: { marginTop: 12, borderWidth: 1.5, borderColor: '#b91c1c', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 22 },
+  logoutText: { color: '#b91c1c', fontWeight: '700' },
+  logoutError: { color: '#b91c1c', marginTop: 10, textAlign: 'center' },
+  disabled: { opacity: 0.6 },
   buttonText: { color: '#ffffff', fontWeight: '700' },
 });

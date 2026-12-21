@@ -224,3 +224,15 @@ Accessibility: every stepper and remove control has a label with the product nam
 - Four failure states: missing configuration, network error (Retry), expired or invalid session (Sign in), and signed out (redirect). Old user data is never shown after a failure, since state is reset to loading on each attempt.
 - The effect has a cleanup flag, so nothing updates after the screen unmounts.
 - Client side redirects are a UX guard. Real protection for data comes from database policies.
+
+## Milestone 19: session persistence and logout
+
+- `utils/supabase.ts` now passes AsyncStorage as the auth storage on native, with `persistSession` and `autoRefreshToken` on. On web the SDK default is used.
+- `AuthWatcher` (mounted once in the root layout) starts token refresh when the app is active and stops it in the background, and removes its AppState listener on cleanup. No raw tokens or passwords are written anywhere else.
+- Log out on the profile calls `signOut({ scope: 'local' })`. The button is disabled during the request, an error is shown if it fails, and only a success redirects to `/signup`.
+- `AuthWatcher` also listens for the `SIGNED_OUT` auth event and clears the in memory basket, so the next shopper never sees the previous one's items.
+- The profile re-checks the session every time it gains focus, so Back or a deep link after logout lands on the sign in form instead of old data.
+- Guests can still browse the catalogue and use the cart.
+- Whether someone is signed in is never kept in a stored boolean; the auth client owns the session and `getUser` confirms it.
+
+Session persistence and cart persistence are different things. The session survives a restart through AsyncStorage; the cart does not. AsyncStorage is a classroom setup and not a complete production answer for storing tokens (a secure store would be the next step).
