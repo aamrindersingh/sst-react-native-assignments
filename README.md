@@ -2,9 +2,9 @@
 
 React Native (Expo) app for the SST React Native course. One repository, built milestone by milestone (tags `assignment-1` to `assignment-20`).
 
-## Milestone 3: category navigation
+## Milestone 4: typed products
 
-Root Stack plus a Home and Explore tab layout. Tapping a category pushes the single dynamic route `src/app/category/[id].tsx`, which looks the category up with `find` and shows a "Category not found" view for an unknown id.
+Typed `Product` data linked to categories by `categoryId`, a reusable `ProductCard`, and a category screen that filters products with `filter` and renders them with `map`. ADD shows a product-specific alert only.
 
 Run it:
 
