@@ -1,7 +1,18 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
+import { categories, type Category } from '@/data/categories';
+
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmed = searchQuery.trim();
+
+  const openCategory = (category: Category) => {
+    Alert.alert(category.name, `You picked ${category.name}`);
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
@@ -15,11 +26,26 @@ export default function HomeScreen() {
             <Text style={styles.locationText}>Block C, Main Campus</Text>
           </View>
         </View>
-        <TextInput
-          style={styles.search}
-          placeholder="Search notebooks, snacks, bottles..."
-          placeholderTextColor="#6b7280"
-        />
+        <View style={styles.searchRow}>
+          <TextInput
+            style={styles.search}
+            placeholder="Search notebooks, snacks, bottles..."
+            placeholderTextColor="#6b7280"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            autoCorrect={false}
+          />
+          {searchQuery.length > 0 && (
+            <Pressable
+              style={styles.clear}
+              onPress={() => setSearchQuery('')}
+              accessibilityLabel="Clear search"
+            >
+              <Text style={styles.clearText}>Clear</Text>
+            </Pressable>
+          )}
+        </View>
+        {trimmed.length > 0 && <Text style={styles.preview}>Searching for: {trimmed}</Text>}
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -28,6 +54,11 @@ export default function HomeScreen() {
           Everything a student needs between the first lecture and the last
           bus home. Pick a shelf to start browsing.
         </Text>
+        <View style={styles.grid}>
+          {categories.map((category) => (
+            <CategoryCard key={category.id} category={category} onPress={openCategory} />
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -52,7 +83,9 @@ const styles = StyleSheet.create({
   location: { alignItems: 'flex-end' },
   locationLabel: { fontSize: 11, color: '#bbf7d0' },
   locationText: { fontSize: 13, fontWeight: '600', color: '#ffffff' },
+  searchRow: { flexDirection: 'row', alignItems: 'center' },
   search: {
+    flex: 1,
     backgroundColor: '#ffffff',
     borderRadius: 10,
     paddingHorizontal: 14,
@@ -60,7 +93,16 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#111827',
   },
+  clear: { marginLeft: 8, paddingVertical: 10, paddingHorizontal: 6 },
+  clearText: { color: '#ffffff', fontWeight: '600' },
+  preview: { color: '#bbf7d0', fontSize: 13, marginTop: 8 },
   content: { padding: 16 },
   sectionTitle: { fontSize: 20, fontWeight: '700', color: '#14532d' },
   intro: { fontSize: 14, lineHeight: 20, color: '#374151', marginTop: 6 },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginTop: 16,
+  },
 });
