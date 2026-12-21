@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import ProductCard from '@/components/ProductCard';
 import { categories } from '@/data/categories';
@@ -30,25 +30,44 @@ export default function CategoryScreen() {
   const categoryProducts = products.filter((product) => product.categoryId === id);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-      <Text style={styles.title}>{category.name}</Text>
-      <View style={styles.grid}>
-        {categoryProducts.map((product) => (
-          <ProductCard key={product.id} product={product} onAdd={handleAdd} />
-        ))}
-      </View>
-    </ScrollView>
+      <FlatList
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        data={categoryProducts}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        columnWrapperStyle={styles.row}
+        renderItem={({ item }) => <ProductCard product={item} onAdd={handleAdd} />}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Text style={styles.title}>{category.name}</Text>
+            <Text style={styles.count}>
+              {categoryProducts.length} {categoryProducts.length === 1 ? 'item' : 'items'}
+            </Text>
+          </View>
+        }
+        ListEmptyComponent={
+          <Text style={styles.empty}>
+            Nothing on this shelf yet. New {category.name.toLowerCase()} will land soon.
+          </Text>
+        }
+      />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f4f7f2' },
   content: { padding: 16 },
+  row: { justifyContent: 'space-between' },
+  header: { marginBottom: 12 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#f4f7f2' },
-  title: { fontSize: 22, fontWeight: '800', color: '#14532d', marginBottom: 12 },
+  title: { fontSize: 22, fontWeight: '800', color: '#14532d' },
+  count: { fontSize: 13, color: '#6b7280', marginTop: 2 },
   body: { fontSize: 15, color: '#374151', marginTop: 8, textAlign: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  empty: { fontSize: 15, color: '#374151', textAlign: 'center', marginTop: 40, lineHeight: 22 },
   button: { marginTop: 18, backgroundColor: '#14532d', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 20 },
   buttonText: { color: '#ffffff', fontWeight: '700' },
 });
