@@ -1,13 +1,15 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useCart } from '@/context/CartContext';
 import type { Product } from '@/types/product';
 
 type Props = {
   product: Product;
-  onAdd: (product: Product) => void;
 };
 
-export default function ProductCard({ product, onAdd }: Props) {
+export default function ProductCard({ product }: Props) {
+  const { addToCart } = useCart();
+
   return (
     <View style={styles.card}>
       <Image source={{ uri: product.image }} style={styles.image} />
@@ -19,7 +21,7 @@ export default function ProductCard({ product, onAdd }: Props) {
         <Text style={styles.price}>₹{product.price}</Text>
         <Pressable
           style={({ pressed }) => [styles.add, pressed && styles.pressed]}
-          onPress={() => onAdd(product)}
+          onPress={() => addToCart(product)}
           accessibilityRole="button"
           accessibilityLabel={`Add ${product.name}`}
         >

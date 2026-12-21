@@ -1,0 +1,48 @@
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+
+import type { CartItem } from '@/types/cart';
+import type { Product } from '@/types/product';
+
+type CartContextValue = {
+  cartItems: CartItem[];
+  addToCart: (product: Product) => void;
+  getProductCount: (productId: string) => number;
+};
+
+const CartContext = createContext<CartContextValue | null>(null);
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
+  const addToCart = useCallback((product: Product) => {
+    setCartItems((current) => {
+      const existing = current.find((item) => item.product.id === product.id);
+      if (existing) {
+        return current.map((item) =>
+          item.product.id === product.id ? { ...item, count: item.count + 1 } : item,
+        );
+      }
+      return [...current, { product, count: 1 }];
+    });
+  }, []);
+
+  const getProductCount = useCallback(
+    (productId: string) => cartItems.find((item) => item.product.id === productId)?.count ?? 0,
+    [cartItems],
+  );
+
+  const value = useMemo(
+    () => ({ cartItems, addToCart, getProductCount }),
+    [cartItems, addToCart, getProductCount],
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+export function useCart() {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error('useCart must be used inside a CartProvider');
+  }
+  return context;
+}

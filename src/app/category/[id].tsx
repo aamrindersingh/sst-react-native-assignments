@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import ProductCard from '@/components/ProductCard';
 import type { Category } from '@/types/category';
@@ -72,10 +72,6 @@ export default function CategoryScreen() {
     };
   }, [id]);
 
-  const handleAdd = (product: Product) => {
-    Alert.alert(product.name, 'The cart is coming soon.');
-  };
-
   if (status === 'loading') {
     return (
       <View style={styles.center}>
@@ -127,7 +123,7 @@ export default function CategoryScreen() {
           'spacer' in item ? (
             <View style={styles.spacer} />
           ) : (
-            <ProductCard product={item} onAdd={handleAdd} />
+            <ProductCard product={item} />
           )
         }
         ListHeaderComponent={

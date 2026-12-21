@@ -126,3 +126,11 @@ Setup:
 Security: only the publishable key is used in the app. The tables are read only for `anon`, see `docs/security.md`.
 
 Test scenarios: open every category, open `/category/999` (not found), open Festival Merch (empty), change a product name in the table editor and reopen its category, switch categories quickly and press Back, run the app with an empty `.env` (readable error). External image hosts can fail on a bad network; the card keeps its grey placeholder in that case.
+
+## Milestone 11: shared cart foundation
+
+- `src/types/cart.ts`: `CartItem = { product, count }`. `count` is how many the shopper picked; `quantity` on the product is the pack size (for example "500 ml"). They are different things.
+- `src/context/CartContext.tsx`: `CartProvider` and `useCart`. The provider wraps the root Stack once in `src/app/_layout.tsx`, so the basket survives navigation. A provider placed inside a screen would reset every time that screen unmounted.
+- `addToCart` uses a functional `setCartItems` update: if a row with the same product id exists it is copied with `count + 1`, otherwise a new row is appended. Nothing is mutated. Identity is the product id, not the name.
+- `getProductCount(id)` reads the count for one product.
+- ADD on `ProductCard` now calls `addToCart`. A temporary "Cart test count" on Home shows the total units.
