@@ -206,3 +206,12 @@ Accessibility: every stepper and remove control has a label with the product nam
 - A valid submit shows a plain local message. It does not claim anyone is signed in.
 - Home has an Account link that opens the form. Back returns.
 - `npm run check:validate` runs the boundary cases (empty and malformed email, 7 versus 8 character passwords, mismatch, sign in without confirmation, passwords with spaces).
+
+## Milestone 17: Supabase Auth
+
+- Sign up calls `supabase.auth.signUp` with the email, the password and `options.data.full_name`. Sign in calls `signInWithPassword`. Passwords are never written to any table of ours.
+- The client from `utils/supabase.ts` is reused. If it is missing (no env values) the form shows a readable message.
+- While a request runs the button is disabled and shows a spinner, and a second press returns early, so a double tap cannot send two requests. Network failures are caught and shown as a short message. Passwords are cleared after a successful response.
+- Only a response that contains a real `session` counts as signed in. If signup returns a user but no session (email confirmation switched on) the form says so and stays put. Use a development project with email confirmation off for the classroom flow.
+- A real session sends the user to `/profile` with `router.replace`. The profile is a placeholder until the next milestone.
+- Nothing logs tokens or passwords.
